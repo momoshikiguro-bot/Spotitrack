@@ -1,0 +1,19 @@
+{
+  "name": "SpotiTrack \u2014 Personal Music & Analytics",
+  "short_name": "SpotiTrack",
+  "description": "Pemutar musik lokal pribadi dengan statistik pemutaran akurat, Listening Wrapped, manajemen playlist, rekomendasi cerdas, dan penyimpanan IndexedDB offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2310b981'/%3E%3Cpath d='M48 68c32-10 64-8 96 4M54 98c26-8 52-6 78 3M60 126c20-6 40-4 60 2' stroke='%2309090b' stroke-width='12' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>SpotiTrack — Personal Music & Analytics</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-surface: #111115;
+      --bg-elevated: #18181f;
+      --bg-hover: #22222c;
+      --border: #27272f;
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; background: none; border: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2d2d37; border-radius: 999px; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 1fr auto;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      grid-row: 1 / 2;
+      grid-column: 1 / 2;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px 12px;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #09090b;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .main-area {
+      grid-row: 1 / 2;
+      grid-column: 2 / 3;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    .mobile-header {
+      display: none;
+    }
+
+    .mobile-pill-strip {
+      display: none;
+    }
+
+    .desktop-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+
+    .page-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 24px calc(116px + var(--safe-bottom));
+    }
+
+    /* Player Bar */
+    .player-bar {
+      grid-row: 2 / 3;
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1.2fr 1.6fr 1fr;
+      align-items: center;
+      gap: 14px;
+      z-index: 30;
+    }
+
+    .player-track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cover-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      color: var(--accent);
+    }
+
+    .cover-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .track-meta { min-width: 0; }
+    .track-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+    .icon-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    .play-main-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #09090b;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .play-main-btn:hover { background: var(--accent-hover); transform: scale(1.04); }
+
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: #2b2b36;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .player-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Cards, Grids, Buttons */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 14px; font-weight: 600; }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #09090b;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .input, .select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border-bottom: 1px solid rgba(39, 39, 47, 0.55);
+      transition: background 0.12s ease;
+    }
+    .track-row:last-child { border-bottom: none; }
+    .track-row:hover { background: var(--bg-elevated); }
+    .track-row.playing { background: var(--accent-soft); }
+
+    .track-row-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    /* Bar Chart Scrollable */
+    .chart-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 150px;
+      min-width: 100%;
+      padding-top: 16px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 34px;
+      flex: 1;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--accent);
+      min-height: 3px;
+      transition: height 0.25s ease;
+    }
+    .bar-label {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Wrapped Story Card */
+    .wrapped-card {
+      background: linear-gradient(145deg, #13251d 0%, #111115 52%, #181424 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 85dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 16px 18px calc(18px + var(--safe-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: calc(84px + var(--safe-bottom));
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    /* Mobile Responsive (360px - 768px) */
+    @media (max-width: 768px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+      }
+      .sidebar, .desktop-topbar { display: none; }
+
+      .main-area {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+      }
+
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .mobile-pill-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        overflow-x: auto;
+        background: var(--bg-base);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .page-scroll {
+        padding: 14px 12px calc(128px + var(--safe-bottom));
+      }
+
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .player-bar {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 8px;
+        padding: 8px 12px calc(8px + var(--safe-bottom));
+      }
+
+      .player-track-info { grid-column: 1 / 2; grid-row: 1 / 2; }
+      .player-right { grid-column: 2 / 3; grid-row: 1 / 2; gap: 2px; }
+      .player-center { grid-column: 1 / -1; grid-row: 2 / 3; gap: 4px; }
+
+      .transport-row { gap: 10px; }
+      .toast-container { left: 12px; right: 12px; bottom: calc(122px + var(--safe-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </span>
+        <span>SpotiTrack</span>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Menu Utama</div>
+        <div class="nav-list" id="desktopNav"></div>
+      </div>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-primary" onclick="triggerImportAudio()">+ Impor Audio</button>
+        <button class="btn btn-sm" onclick="openModal('settingsModal')">Pengaturan & Backup</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Mobile Top Bar -->
+      <header class="mobile-header">
+        <div class="brand" style="padding: 0; font-size: 15px;">
+          <span class="brand-badge" style="width: 28px; height: 28px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+          </span>
+          <span>SpotiTrack</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <button class="btn btn-primary btn-sm" onclick="triggerImportAudio()">+ Impor</button>
+          <button class="icon-btn" title="Antrean" onclick="openModal('queueModal')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>
+          </button>
+          <button class="icon-btn" title="Menu Lengkap & Backup" onclick="openModal('mobileMenuModal')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Pill Strip -->
+      <div class="mobile-pill-strip" id="mobilePillStrip"></div>
+
+      <!-- Desktop Top Bar -->
+      <div class="desktop-topbar">
+        <div>
+          <h1 id="pageTitle" style="font-size: 17px; font-weight: 700;">Dashboard Musik</h1>
+          <p id="pageSubtitle" style="font-size: 12px; color: var(--text-muted);">Ringkasan koleksi dan aktivitas mendengarkan pribadi</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button class="btn btn-sm" onclick="openModal('queueModal')">Antrean (<span id="queueCountBadge">0</span>)</button>
+          <button class="btn btn-sm" onclick="openModal('playbackPrefsModal')">Timer & Crossfade</button>
+          <button class="btn btn-sm" onclick="openModal('settingsModal')">Backup & Restore</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Content -->
+      <main class="page-scroll" id="pageContent"></main>
+    </div>
+
+    <!-- Bottom Player Bar -->
+    <footer class="player-bar">
+      <div class="player-track-info">
+        <div class="cover-thumb" id="playerCover">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="track-meta">
+          <div class="track-title" id="playerTitle">Belum ada lagu dipilih</div>
+          <div class="track-sub" id="playerArtist">Impor file audio lokal untuk mulai memutar</div>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <div class="transport-row">
+          <button class="icon-btn" id="shuffleBtn" title="Acak (Shuffle)" onclick="toggleShuffle()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button class="icon-btn" title="Sebelumnya" onclick="playPrev()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button class="play-main-btn" id="playPauseBtn" title="Putar / Jeda" onclick="togglePlayPause()">
+            <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="pauseIcon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button class="icon-btn" title="Berikutnya" onclick="playNext()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+          <button class="icon-btn" id="repeatBtn" title="Ulangi (Repeat)" onclick="cycleRepeat()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+        <div class="seek-row">
+          <span id="currentTimeLabel">0:00</span>
+          <input type="range" class="slider" id="seekSlider" min="0" max="100" value="0" step="0.1" />
+          <span id="durationLabel">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <button class="icon-btn" id="playerFavBtn" title="Favorit" onclick="toggleFavoriteCurrent()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button class="icon-btn" title="Sleep Timer & Crossfade" onclick="openModal('playbackPrefsModal')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <input type="range" class="slider" id="volumeSlider" min="0" max="1" step="0.02" value="0.9" style="width: 78px;" title="Volume" />
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden Audio & File Inputs -->
+  <audio id="audioEngine" preload="metadata"></audio>
+  <input type="file" id="audioFileInput" accept=".mp3,.m4a,.aac,.ogg,.wav,.flac,audio/*" multiple style="display:none;" />
+  <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+  <input type="file" id="playlistCoverInput" accept="image/*" style="display:none;" />
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="mobileMenuModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Navigasi & Pengaturan</strong>
+        <button class="icon-btn" onclick="closeModal('mobileMenuModal')">✕</button>
+      </div>
+      <div class="modal-body" id="mobileMenuBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="queueModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Antrean Pemutaran</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="clearQueue()">Bersihkan</button>
+          <button class="icon-btn" onclick="closeModal('queueModal')">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="queueModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="playbackPrefsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Sleep Timer & Kualitas Pemutaran</strong>
+        <button class="icon-btn" onclick="closeModal('playbackPrefsModal')">✕</button>
+      </div>
+      <div class="modal-body" id="playbackPrefsBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Backup, Restore & Penyimpanan Lokal</strong>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body" id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="playlistDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong id="playlistDetailTitle">Detail Playlist</strong>
+        <button class="icon-btn" onclick="closeModal('playlistDetailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="playlistDetailBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addToPlaylistModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Tambah ke Playlist</strong>
+        <button class="icon-btn" onclick="closeModal('addToPlaylistModal')">✕</button>
+      </div>
+      <div class="modal-body" id="addToPlaylistBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, NAV CONFIG & STATE
+    // =========================================================================
+    const DB_NAME = 'SpotiTrackDB';
+    const DB_VERSION = 2;
+    const BACKUP_FORMAT = 'SpotiTrack_Full_Backup';
+    const BACKUP_VERSION = 2;
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', sub: 'Ringkasan koleksi & aktivitas mendengarkan' },
+      { id: 'library', label: 'Koleksi', sub: 'Kelola, cari, urutkan, dan impor lagu lokal' },
+      { id: 'favorites', label: 'Favorit', sub: 'Daftar lagu favorit tersimpan permanen' },
+      { id: 'playlists', label: 'Playlist', sub: 'Buat, atur cover, urutkan, dan putar playlist' },
+      { id: 'stats', label: 'Statistik', sub: 'Analitik mendalam & grafik aktivitas' },
+      { id: 'top', label: 'Top Diputar', sub: 'Lagu dengan pemutaran & durasi tertinggi' },
+      { id: 'history', label: 'Riwayat', sub: 'Log pemutaran terbaru & jumlah putar' },
+      { id: 'wrapped', label: 'Wrapped', sub: 'Rekap mingguan & bulanan bergaya story' },
+      { id: 'recommendations', label: 'Rekomendasi', sub: 'Saran lagu cerdas dari riwayat aktual' }
+    ];
+
+    const state = {
+      page: 'dashboard',
+      tracks: [],          // { id, title, artist, album, genre, duration, size, addedAt, favorite, playCount, totalListenedMs, lastPlayedAt, lastPositionSec, blob }
+      playlists: [],       // { id, name, createdAt, coverDataUrl, trackIds: [] }
+      playLogs: [],        // { id, trackId, playedAt, listenedMs, validPlay }
+      queue: [],           // array of trackIds
+      currentTrackId: null,
+      isPlaying: false,
+      shuffle: false,
+      repeat: 'off',       // 'off' | 'all' | 'one'
+      volume: 0.9,
+      crossfadeSec: 0,     // 0..6
+      sleepTimerEndAt: null,
+      sleepStopAfterTrack: false,
+      searchQuery: '',
+      librarySort: 'added_desc',
+      statsPeriod: 'all',  // '7d' | '30d' | 'month' | 'year' | 'all'
+      wrappedPeriod: 'month', // 'week' | 'month'
+      wrappedSlide: 0,
+      playlistSort: 'created_desc',
+      activePlaylistId: null,
+      pendingPlaylistTrackId: null,
+      coverTargetPlaylistId: null,
+      currentBlobUrl: null,
+      playSessionToken: 0,
+      activeSegmentStartMs: null,
+      currentSessionListenedMs: 0,
+      currentSessionValidLogged: false,
+      crossfadeTriggered: false
+    };
+
+    const audioEl = document.getElementById('audioEngine');
+
+    // =========================================================================
+    // 2. INDEXEDDB LAYER (NON-DESTRUCTIVE & TRANSACTION SAFE)
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('tracks')) {
+            db.createObjectStore('tracks', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('playlists')) {
+            db.createObjectStore('playlists', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('playLogs')) {
+            db.createObjectStore('playLogs', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('meta')) {
+            db.createObjectStore('meta', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAll(storeName) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(storeName, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(storeName, key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function setMeta(key, value) {
+      await dbPut('meta', { key, value });
+    }
+
+    async function getMeta(key, fallback = null) {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction('meta', 'readonly');
+        const req = tx.objectStore('meta').get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+        req.onerror = () => resolve(fallback);
+      });
+    }
+
+    // =========================================================================
+    // 3. HELPERS & FORMATTING
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function formatDurationMs(ms) {
+      const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      if (hrs > 0) return `${hrs}j ${mins}m`;
+      return `${mins}m ${totalSec % 60}d`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return 'Belum pernah';
+      const d = new Date(ts);
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function dateKeyLocal(ts) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTrack(id) {
+      return state.tracks.find((t) => t.id === id) || null;
+    }
+
+    function getPeriodStartTs(period) {
+      const now = Date.now();
+      if (period === '7d') return now - 7 * 86400000;
+      if (period === '30d') return now - 30 * 86400000;
+      if (period === 'month') {
+        const d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+      }
+      if (period === 'year') {
+        const d = new Date();
+        return new Date(d.getFullYear(), 0, 1).getTime();
+      }
+      return 0;
+    }
+
+    function openModal(id) {
+      if (id === 'queueModal') renderQueueModal();
+      if (id === 'playbackPrefsModal') renderPlaybackPrefsModal();
+      if (id === 'settingsModal') renderSettingsModal();
+      if (id === 'mobileMenuModal') renderMobileMenuModal();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // =========================================================================
+    // 4. AUDIO IMPORT, METADATA & BLOB URL LIFECYCLE
+    // =========================================================================
+    function triggerImportAudio() {
+      document.getElementById('audioFileInput').click();
+    }
+
+    function extractMetadataFromFilename(filename) {
+      const clean = filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      const parts = clean.split(' - ');
+      if (parts.length >= 2) {
+        return { artist: parts[0].trim() || 'Artis Tidak Diketahui', title: parts.slice(1).join(' - ').trim() || clean };
+      }
+      return { artist: 'Artis Tidak Diketahui', title: clean || 'Lagu Tanpa Judul' };
+    }
+
+    function probeAudioDuration(blob) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const tempAudio = new Audio();
+        tempAudio.preload = 'metadata';
+        tempAudio.onloadedmetadata = () => {
+          const dur = Number.isFinite(tempAudio.duration) ? tempAudio.duration : 0;
+          URL.revokeObjectURL(url);
+          resolve(dur);
+        };
+        tempAudio.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(0);
+        };
+        tempAudio.src = url;
+      });
+    }
+
+    async function handleAudioFilesSelected(fileList) {
+      if (!fileList || !fileList.length) return;
+      let addedCount = 0;
+      for (const file of Array.from(fileList)) {
+        const isDup = state.tracks.some(
+          (t) => t.size === file.size && t.title.toLowerCase() === extractMetadataFromFilename(file.name).title.toLowerCase()
+        );
+        if (isDup) continue;
+
+        const meta = extractMetadataFromFilename(file.name);
+        const duration = await probeAudioDuration(file);
+        const track = {
+          id: uid('trk'),
+          title: meta.title,
+          artist: meta.artist,
+          album: '',
+          genre: '',
+          duration,
+          size: file.size,
+          addedAt: Date.now(),
+          favorite: false,
+          playCount: 0,
+          totalListenedMs: 0,
+          lastPlayedAt: null,
+          lastPositionSec: 0,
+          blob: file
+        };
+        await dbPut('tracks', track);
+        state.tracks.unshift(track);
+        addedCount++;
+      }
+      showToast(addedCount > 0 ? `${addedCount} file audio berhasil ditambahkan.` : 'File sudah ada atau dilewati.');
+      renderAll();
+    }
+
+    function revokeCurrentBlobUrl() {
+      if (state.currentBlobUrl) {
+        URL.revokeObjectURL(state.currentBlobUrl);
+        state.currentBlobUrl = null;
+      }
+    }
+
+    // =========================================================================
+    // 5. ACCURATE LISTENING ANALYTICS ENGINE (performance.now() BASED)
+    // =========================================================================
+    function startListeningSegment() {
+      if (audioEl.paused || !state.currentTrackId) return;
+      if (state.activeSegmentStartMs === null) {
+        state.activeSegmentStartMs = performance.now();
+      }
+    }
+
+    async function flushListeningSegment() {
+      if (state.activeSegmentStartMs === null) return;
+      const nowPerf = performance.now();
+      const deltaMs = Math.max(0, nowPerf - state.activeSegmentStartMs);
+      state.activeSegmentStartMs = audioEl.paused ? null : nowPerf;
+
+      if (deltaMs <= 0 || !state.currentTrackId) return;
+      const track = getTrack(state.currentTrackId);
+      if (!track) return;
+
+      // Cap extreme jumps (e.g., if tab slept abnormally) to 15 minutes per flush
+      const safeDeltaMs = Math.min(deltaMs, 15 * 60 * 1000);
+      state.currentSessionListenedMs += safeDeltaMs;
+      track.totalListenedMs = (track.totalListenedMs || 0) + safeDeltaMs;
+      track.lastPositionSec = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
+
+      // Valid play threshold: >= 30s or >= 50% of track duration (if track < 60s)
+      const durMs = (track.duration || 0) * 1000;
+      const thresholdMs = durMs > 0 && durMs < 60000 ? Math.max(8000, durMs * 0.5) : 30000;
+
+      if (!state.currentSessionValidLogged && state.currentSessionListenedMs >= thresholdMs) {
+        state.currentSessionValidLogged = true;
+        track.playCount = (track.playCount || 0) + 1;
+        const playedAt = Date.now();
+        track.lastPlayedAt = playedAt;
+        const logEntry = {
+          id: uid('log'),
+          trackId: track.id,
+          playedAt,
+          listenedMs: Math.round(state.currentSessionListenedMs),
+          validPlay: true
+        };
+        state.playLogs.unshift(logEntry);
+        await dbPut('playLogs', logEntry);
+      }
+
+      await dbPut('tracks', {
+        ...track,
+        blob: track.blob
+      });
+      await setMeta('lastPlaybackState', {
+        trackId: state.currentTrackId,
+        positionSec: track.lastPositionSec,
+        savedAt: Date.now()
+      });
+    }
+
+    // =========================================================================
+    // 6. PLAYBACK ENGINE, MEDIA SESSION, SLEEP TIMER & CROSSFADE
+    // =========================================================================
+    async function loadAndPlayTrack(trackId, customQueueIds = null, resumeSec = null) {
+      await flushListeningSegment();
+      const track = getTrack(trackId);
+      if (!track || !track.blob) {
+        showToast('File audio tidak ditemukan di penyimpanan lokal.');
+        return;
+      }
+
+      const token = ++state.playSessionToken;
+      revokeCurrentBlobUrl();
+
+      if (Array.isArray(customQueueIds) && customQueueIds.length > 0) {
+        state.queue = customQueueIds.filter((id) => Boolean(getTrack(id)));
+      } else if (!state.queue.includes(trackId)) {
+        state.queue = [trackId, ...state.queue.filter((id) => id !== trackId)];
+      }
+
+      state.currentTrackId = track.id;
+      state.currentSessionListenedMs = 0;
+      state.currentSessionValidLogged = false;
+      state.activeSegmentStartMs = null;
+      state.crossfadeTriggered = false;
+
+      const url = URL.createObjectURL(track.blob);
+      state.currentBlobUrl = url;
+      audioEl.src = url;
+      audioEl.volume = state.volume;
+
+      const startPos = resumeSec !== null ? resumeSec : (track.lastPositionSec && track.lastPositionSec < (track.duration || 99999) - 3 ? track.lastPositionSec : 0);
+      audioEl.onloadedmetadata = () => {
+        if (token !== state.playSessionToken) return;
+        if (startPos > 0 && startPos < audioEl.duration) {
+          audioEl.currentTime = startPos;
+        }
+        updatePlayerUI();
+        updateMediaSession(track);
+      };
+
+      try {
+        await audioEl.play();
+        if (token !== state.playSessionToken) return;
+        state.isPlaying = true;
+        startListeningSegment();
+      } catch (err) {
+        state.isPlaying = false;
+      }
+
+      updatePlayerUI();
+      updateMediaSession(track);
+      renderCurrentPage();
+    }
+
+    async function togglePlayPause() {
+      if (!state.currentTrackId) {
+        if (state.tracks.length > 0) {
+          await loadAndPlayTrack(state.tracks[0].id);
+        } else {
+          showToast('Silakan impor file audio terlebih dahulu.');
+        }
+        return;
+      }
+      if (audioEl.paused) {
+        try {
+          await audioEl.play();
+          state.isPlaying = true;
+          startListeningSegment();
+        } catch (e) {}
+      } else {
+        audioEl.pause();
+        state.isPlaying = false;
+        await flushListeningSegment();
+      }
+      updatePlayerUI();
+    }
+
+    function getNextTrackId(direction = 1) {
+      if (!state.tracks.length) return null;
+      const pool = state.queue.length > 0 ? state.queue : state.tracks.map((t) => t.id);
+      if (state.shuffle) {
+        const candidates = pool.filter((id) => id !== state.currentTrackId);
+        const list = candidates.length > 0 ? candidates : pool;
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      const idx = pool.indexOf(state.currentTrackId);
+      if (idx === -1) return pool[0];
+      const nextIdx = (idx + direction + pool.length) % pool.length;
+      return pool[nextIdx];
+    }
+
+    async function playNext() {
+      await flushListeningSegment();
+      const nextId = getNextTrackId(1);
+      if (nextId) await loadAndPlayTrack(nextId, null, 0);
+    }
+
+    async function playPrev() {
+      await flushListeningSegment();
+      if (audioEl.currentTime > 4) {
+        audioEl.currentTime = 0;
+        return;
+      }
+      const prevId = getNextTrackId(-1);
+      if (prevId) await loadAndPlayTrack(prevId, null, 0);
+    }
+
+    function toggleShuffle() {
+      state.shuffle = !state.shuffle;
+      document.getElementById('shuffleBtn').classList.toggle('active', state.shuffle);
+      showToast(state.shuffle ? 'Mode Acak (Shuffle) aktif.' : 'Mode Acak dimatikan.');
+    }
+
+    function cycleRepeat() {
+      const order = ['off', 'all', 'one'];
+      state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+      const btn = document.getElementById('repeatBtn');
+      btn.classList.toggle('active', state.repeat !== 'off');
+      const labels = { off: 'Repeat mati', all: 'Ulangi semua', one: 'Ulangi satu lagu' };
+      showToast(labels[state.repeat]);
+    }
+
+    async function toggleFavoriteCurrent() {
+      if (!state.currentTrackId) return;
+      await toggleFavoriteTrack(state.currentTrackId);
+    }
+
+    async function toggleFavoriteTrack(trackId) {
+      const track = getTrack(trackId);
+      if (!track) return;
+      track.favorite = !track.favorite;
+      await dbPut('tracks', track);
+      updatePlayerUI();
+      renderCurrentPage();
+      showToast(track.favorite ? `Ditambahkan ke Favorit: ${track.title}` : `Dihapus dari Favorit: ${track.title}`);
+    }
+
+    function addToQueue(trackId) {
+      if (!getTrack(trackId)) return;
+      state.queue.push(trackId);
+      updateQueueBadge();
+      showToast('Lagu ditambahkan ke antrean.');
+    }
+
+    function clearQueue() {
+      state.queue = state.currentTrackId ? [state.currentTrackId] : [];
+      updateQueueBadge();
+      renderQueueModal();
+      showToast('Antrean dibersihkan.');
+    }
+
+    function updateQueueBadge() {
+      const badge = document.getElementById('queueCountBadge');
+      if (badge) badge.textContent = String(state.queue.length);
+    }
+
+    function updatePlayerUI() {
+      const track = getTrack(state.currentTrackId);
+      document.getElementById('playerTitle').textContent = track ? track.title : 'Belum ada lagu dipilih';
+      document.getElementById('playerArtist').textContent = track
+        ? `${track.artist}${track.album ? ' · ' + track.album : ''}`
+        : 'Impor file audio lokal untuk mulai memutar';
+
+      const playingNow = !audioEl.paused && Boolean(track);
+      document.getElementById('playIcon').style.display = playingNow ? 'none' : 'block';
+      document.getElementById('pauseIcon').style.display = playingNow ? 'block' : 'none';
+
+      const favBtn = document.getElementById('playerFavBtn');
+      favBtn.classList.toggle('active', Boolean(track && track.favorite));
+      updateQueueBadge();
+    }
+
+    function updateMediaSession(track) {
+      if (!('mediaSession' in navigator) || !track) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist || 'Artis Tidak Diketahui',
+          album: track.album || 'SpotiTrack Lokal',
+          artwork: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='48' fill='%2310b981'/%3E%3Ccircle cx='128' cy='128' r='54' fill='%2309090b'/%3E%3Ccircle cx='128' cy='128' r='16' fill='%2310b981'/%3E%3C/svg%3E",
+              sizes: '256x256',
+              type: 'image/svg+xml'
+            }
+          ]
+        });
+        navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
+        navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+        navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
+        navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
+      } catch (e) {}
+    }
+
+    // Audio Event Listeners (Registered once)
+    audioEl.addEventListener('playing', () => {
+      state.isPlaying = true;
+      startListeningSegment();
+      updatePlayerUI();
+    });
+
+    audioEl.addEventListener('pause', async () => {
+      state.isPlaying = false;
+      await flushListeningSegment();
+      updatePlayerUI();
+    });
+
+    audioEl.addEventListener('waiting', async () => {
+      await flushListeningSegment();
+    });
+
+    audioEl.addEventListener('ended', async () => {
+      await flushListeningSegment();
+      const track = getTrack(state.currentTrackId);
+      if (track) {
+        track.lastPositionSec = 0;
+        await dbPut('tracks', track);
+      }
+
+      if (state.sleepStopAfterTrack) {
+        state.sleepStopAfterTrack = false;
+        state.isPlaying = false;
+        updatePlayerUI();
+        showToast('Sleep Timer: pemutaran dihentikan setelah lagu selesai.');
+        return;
+      }
+
+      if (state.repeat === 'one' && state.currentTrackId) {
+        await loadAndPlayTrack(state.currentTrackId, null, 0);
+        return;
+      }
+
+      const nextId = getNextTrackId(1);
+      if (nextId && (state.repeat === 'all' || state.shuffle || state.queue.length > 1 || state.tracks.length > 1)) {
+        await loadAndPlayTrack(nextId, null, 0);
+      } else {
+        state.isPlaying = false;
+        updatePlayerUI();
+      }
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      const dur = audioEl.duration || 0;
+      const cur = audioEl.currentTime || 0;
+      document.getElementById('currentTimeLabel').textContent = formatTime(cur);
+      document.getElementById('durationLabel').textContent = formatTime(dur);
+
+      const slider = document.getElementById('seekSlider');
+      if (dur > 0 && document.activeElement !== slider) {
+        slider.value = String((cur / dur) * 100);
+      }
+
+      // Crossfade fade-out near end of track
+      if (state.crossfadeSec > 0 && dur > state.crossfadeSec + 2 && !audioEl.paused) {
+        const remaining = dur - cur;
+        if (remaining <= state.crossfadeSec) {
+          audioEl.volume = Math.max(0.05, state.volume * (remaining / state.crossfadeSec));
+          if (remaining <= 0.45 && !state.crossfadeTriggered) {
+            state.crossfadeTriggered = true;
+            playNext();
+          }
+        } else {
+          audioEl.volume = state.volume;
+        }
+      }
+    });
+
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      const dur = audioEl.duration || 0;
+      if (dur > 0) {
+        audioEl.currentTime = (Number(e.target.value) / 100) * dur;
+      }
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      state.volume = Number(e.target.value);
+      audioEl.volume = state.volume;
+    });
+
+    document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+      await handleAudioFilesSelected(e.target.files);
+      e.target.value = '';
+    });
+
+    // Sleep Timer check every 5s + background flush
+    setInterval(async () => {
+      if (!audioEl.paused) {
+        await flushListeningSegment();
+      }
+      if (state.sleepTimerEndAt && Date.now() >= state.sleepTimerEndAt) {
+        state.sleepTimerEndAt = null;
+        audioEl.pause();
+        state.isPlaying = false;
+        await flushListeningSegment();
+        updatePlayerUI();
+        showToast('Sleep Timer selesai — musik dijeda.');
+      }
+    }, 5000);
+
+    window.addEventListener('pagehide', () => {
+      flushListeningSegment();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        flushListeningSegment();
+      } else if (!audioEl.paused) {
+        startListeningSegment();
+      }
+    });
+
+    // =========================================================================
+    // 7. ANALYTICS & SMART RECOMMENDATION ENGINE (ACTUAL DATA ONLY)
+    // =========================================================================
+    function computeStats(period = 'all') {
+      const startTs = getPeriodStartTs(period);
+      const filteredLogs = state.playLogs.filter((l) => l.playedAt >= startTs);
+
+      const totalListenedMs = period === 'all'
+        ? state.tracks.reduce((acc, t) => acc + (t.totalListenedMs || 0), 0)
+        : filteredLogs.reduce((acc, l) => acc + (l.listenedMs || 0), 0);
+
+      const totalPlays = period === 'all'
+        ? state.tracks.reduce((acc, t) => acc + (t.playCount || 0), 0)
+        : filteredLogs.length;
+
+      const uniqueTrackIds = new Set(
+        period === 'all'
+          ? state.tracks.filter((t) => (t.playCount || 0) > 0 || (t.totalListenedMs || 0) > 0).map((t) => t.id)
+          : filteredLogs.map((l) => l.trackId)
+      );
+
+      // Days span for average daily listening
+      let daysSpan = 1;
+      if (period === '7d') daysSpan = 7;
+      else if (period === '30d') daysSpan = 30;
+      else if (period === 'month') daysSpan = Math.max(1, new Date().getDate());
+      else if (period === 'year') {
+        const startYear = new Date(new Date().getFullYear(), 0, 1).getTime();
+        daysSpan = Math.max(1, Math.ceil((Date.now() - startYear) / 86400000));
+      } else if (filteredLogs.length > 0) {
+        const minTs = Math.min(...filteredLogs.map((l) => l.playedAt));
+        daysSpan = Math.max(1, Math.ceil((Date.now() - minTs) / 86400000));
+      }
+
+      const avgDailyMs = totalListenedMs / daysSpan;
+
+      // Daily & Hourly buckets
+      const dailyMap = new Map();
+      const hourlyMap = Array.from({ length: 24 }, () => 0);
+      const trackPlayMap = new Map();
+      const trackMsMap = new Map();
+
+      for (const log of filteredLogs) {
+        const dk = dateKeyLocal(log.playedAt);
+        dailyMap.set(dk, (dailyMap.get(dk) || 0) + (log.listenedMs || 0));
+        const hr = new Date(log.playedAt).getHours();
+        hourlyMap[hr] = (hourlyMap[hr] || 0) + (log.listenedMs || 0);
+        trackPlayMap.set(log.trackId, (trackPlayMap.get(log.trackId) || 0) + 1);
+        trackMsMap.set(log.trackId, (trackMsMap.get(log.trackId) || 0) + (log.listenedMs || 0));
+      }
+
+      // Most active day
+      let mostActiveDay = null;
+      for (const [dk, ms] of dailyMap.entries()) {
+        if (!mostActiveDay || ms > mostActiveDay.ms) mostActiveDay = { dateKey: dk, ms };
+      }
+
+      // Listening streak (consecutive days with logs up to today or yesterday)
+      const activeDaySet = new Set(state.playLogs.map((l) => dateKeyLocal(l.playedAt)));
+      let streak = 0;
+      const cursor = new Date();
+      if (!activeDaySet.has(dateKeyLocal(cursor.getTime()))) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (activeDaySet.has(dateKeyLocal(cursor.getTime()))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      // Rankings
+      const mostPlayedSongs = [...state.tracks]
+        .map((t) => ({
+          track: t,
+          plays: period === 'all' ? (t.playCount || 0) : (trackPlayMap.get(t.id) || 0),
+          ms: period === 'all' ? (t.totalListenedMs || 0) : (trackMsMap.get(t.id) || 0)
+        }))
+        .filter((x) => x.plays > 0)
+        .sort((a, b) => b.plays - a.plays || b.ms - a.ms);
+
+      const mostListenedSongs = [...state.tracks]
+        .map((t) => ({
+          track: t,
+          plays: period === 'all' ? (t.playCount || 0) : (trackPlayMap.get(t.id) || 0),
+          ms: period === 'all' ? (t.totalListenedMs || 0) : (trackMsMap.get(t.id) || 0)
+        }))
+        .filter((x) => x.ms > 0)
+        .sort((a, b) => b.ms - a.ms || b.plays - a.plays);
+
+      // Artists & Albums & Genres (only real metadata present)
+      const artistMap = new Map();
+      const albumMap = new Map();
+      const genreMap = new Map();
+
+      for (const t of state.tracks) {
+        const plays = period === 'all' ? (t.playCount || 0) : (trackPlayMap.get(t.id) || 0);
+        const ms = period === 'all' ? (t.totalListenedMs || 0) : (trackMsMap.get(t.id) || 0);
+        if (plays <= 0 && ms <= 0) continue;
+
+        if (t.artist && t.artist.trim() && t.artist !== 'Artis Tidak Diketahui') {
+          const cur = artistMap.get(t.artist) || { name: t.artist, plays: 0, ms: 0 };
+          cur.plays += plays;
+          cur.ms += ms;
+          artistMap.set(t.artist, cur);
+        }
+        if (t.album && t.album.trim()) {
+          const cur = albumMap.get(t.album) || { name: t.album, plays: 0, ms: 0 };
+          cur.plays += plays;
+          cur.ms += ms;
+          albumMap.set(t.album, cur);
+        }
+        if (t.genre && t.genre.trim()) {
+          const cur = genreMap.get(t.genre) || { name: t.genre, plays: 0, ms: 0 };
+          cur.plays += plays;
+          cur.ms += ms;
+          genreMap.set(t.genre, cur);
+        }
+      }
+
+      // Discovered in period: first log ever is within [startTs, now]
+      const firstLogByTrack = new Map();
+      for (const l of state.playLogs) {
+        const prev = firstLogByTrack.get(l.trackId);
+        if (!prev || l.playedAt < prev) firstLogByTrack.set(l.trackId, l.playedAt);
+      }
+      const discoveredTracks = [...firstLogByTrack.entries()]
+        .filter(([, firstTs]) => firstTs >= startTs)
+        .map(([tid]) => getTrack(tid))
+        .filter(Boolean);
+
+      return {
+        totalListenedMs,
+        totalPlays,
+        uniqueCount: uniqueTrackIds.size,
+        avgDailyMs,
+        streak,
+        mostActiveDay,
+        dailySeries: [...dailyMap.entries()].sort((a, b) => a[0].localeCompare(b[0])),
+        hourlySeries: hourlyMap,
+        mostPlayedSongs,
+        mostListenedSongs,
+        topArtists: [...artistMap.values()].sort((a, b) => b.plays - a.plays || b.ms - a.ms),
+        topAlbums: [...albumMap.values()].sort((a, b) => b.ms - a.ms || b.plays - a.plays),
+        topGenres: [...genreMap.values()].sort((a, b) => b.plays - a.plays || b.ms - a.ms),
+        discoveredTracks
+      };
+    }
+
+    function computeSmartRecommendations() {
+      const now = Date.now();
+      const sevenDaysMs = 7 * 86400000;
+
+      const heavyRotation = [...state.tracks]
+        .filter((t) => (t.playCount || 0) > 0)
+        .sort((a, b) => (b.playCount || 0) - (a.playCount || 0) || (b.totalListenedMs || 0) - (a.totalListenedMs || 0))
+        .slice(0, 6);
+
+      const forgottenTracks = [...state.tracks]
+        .filter((t) => (t.playCount || 0) > 0 && t.lastPlayedAt && now - t.lastPlayedAt >= sevenDaysMs)
+        .sort((a, b) => (a.lastPlayedAt || 0) - (b.lastPlayedAt || 0))
+        .slice(0, 6);
+
+      const unplayedTracks = state.tracks
+        .filter((t) => (t.playCount || 0) === 0 && (t.totalListenedMs || 0) === 0)
+        .slice(0, 6);
+
+      const recentLogs = state.playLogs.filter((l) => now - l.playedAt <= sevenDaysMs);
+      const recentIds = new Set(recentLogs.map((l) => l.trackId));
+      const recentlyDiscovered = state.tracks
+        .filter((t) => recentIds.has(t.id) || now - (t.addedAt || 0) <= sevenDaysMs)
+        .slice(0, 6);
+
+      const personalFavorites = state.tracks.filter((t) => t.favorite).slice(0, 6);
+
+      return { heavyRotation, forgottenTracks, unplayedTracks, recentlyDiscovered, personalFavorites };
+    }
+
+    // =========================================================================
+    // 8. FULL BACKUP & RESTORE WITH AUDIO BLOB (CHUNKED/PER-ITEM SAFE)
+    // =========================================================================
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const base64 = res.includes(',') ? res.split(',')[1] : res;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(base64, mimeType = 'audio/mpeg') {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType });
+    }
+
+    async function exportFullBackup() {
+      const progressWrap = document.getElementById('backupProgressWrap');
+      const progressFill = document.getElementById('backupProgressFill');
+      const progressText = document.getElementById('backupProgressText');
+      if (progressWrap) progressWrap.style.display = 'block';
+
+      try {
+        const serializedTracks = [];
+        for (let i = 0; i < state.tracks.length; i++) {
+          const t = state.tracks[i];
+          const pct = Math.round(((i + 1) / Math.max(1, state.tracks.length)) * 100);
+          if (progressFill) progressFill.style.width = `${pct}%`;
+          if (progressText) progressText.textContent = `Mengemas audio ${i + 1}/${state.tracks.length}: ${t.title}`;
+
+          let audioBase64 = null;
+          let mimeType = (t.blob && t.blob.type) || 'audio/mpeg';
+          if (t.blob instanceof Blob) {
+            audioBase64 = await blobToBase64(t.blob);
+          }
+
+          serializedTracks.push({
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            album: t.album || '',
+            genre: t.genre || '',
+            duration: t.duration || 0,
+            size: t.size || 0,
+            addedAt: t.addedAt || Date.now(),
+            favorite: Boolean(t.favorite),
+            playCount: t.playCount || 0,
+            totalListenedMs: t.totalListenedMs || 0,
+            lastPlayedAt: t.lastPlayedAt || null,
+            lastPositionSec: t.lastPositionSec || 0,
+            mimeType,
+            audioBase64
+          });
+        }
+
+        const payload = {
+          format: BACKUP_FORMAT,
+          version: BACKUP_VERSION,
+          exportedAt: new Date().toISOString(),
+          trackCount: serializedTracks.length,
+          tracks: serializedTracks,
+          playlists: state.playlists,
+          playLogs: state.playLogs
+        };
+
+        const jsonStr = JSON.stringify(payload);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SpotiTrack_FullBackup_${dateKeyLocal(Date.now())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        if (progressText) progressText.textContent = `Backup selesai (${serializedTracks.length} lagu, ${formatBytes(blob.size)}).`;
+        showToast('Backup lengkap (.JSON) berhasil diunduh.');
+      } catch (err) {
+        if (progressText) progressText.textContent = `Gagal membuat backup: ${err.message || err}`;
+        showToast('Gagal mengekspor backup.');
+      }
+    }
+
+    async function handleRestoreFile(file) {
+      const statusEl = document.getElementById('restoreStatusBox');
+      const fillEl = document.getElementById('restoreProgressFill');
+      if (!file) return;
+
+      try {
+        if (statusEl) statusEl.textContent = `Membaca file (${formatBytes(file.size)}) dan memvalidasi struktur...`;
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        if (!data || data.format !== BACKUP_FORMAT || !Array.isArray(data.tracks)) {
+          throw new Error('Format file backup tidak valid atau bukan backup SpotiTrack.');
+        }
+
+        if (typeof data.version !== 'number' || data.version > BACKUP_VERSION) {
+          throw new Error(`Versi backup (${data.version}) tidak didukung oleh aplikasi ini.`);
+        }
+
+        const validItems = data.tracks.filter((item) => item && typeof item.title === 'string' && typeof item.audioBase64 === 'string');
+        if (statusEl) {
+          statusEl.textContent = `Valid: ${validItems.length} lagu siap diproses (${formatBytes(file.size)}). Menggabungkan tanpa menghapus data lama...`;
+        }
+
+        let restoredCount = 0;
+        let skippedDup = 0;
+
+        for (let i = 0; i < validItems.length; i++) {
+          const item = validItems[i];
+          if (fillEl) fillEl.style.width = `${Math.round(((i + 1) / Math.max(1, validItems.length)) * 100)}%`;
+
+          const exists = state.tracks.some(
+            (existing) => existing.id === item.id || (existing.size === item.size && existing.title.toLowerCase() === item.title.toLowerCase())
+          );
+
+          if (exists) {
+            skippedDup++;
+            continue;
+          }
+
+          const blob = base64ToBlob(item.audioBase64, item.mimeType || 'audio/mpeg');
+          const newTrack = {
+            id: item.id || uid('trk'),
+            title: item.title,
+            artist: item.artist || 'Artis Tidak Diketahui',
+            album: item.album || '',
+            genre: item.genre || '',
+            duration: Number(item.duration) || 0,
+            size: Number(item.size) || blob.size,
+            addedAt: Number(item.addedAt) || Date.now(),
+            favorite: Boolean(item.favorite),
+            playCount: Number(item.playCount) || 0,
+            totalListenedMs: Number(item.totalListenedMs) || 0,
+            lastPlayedAt: item.lastPlayedAt || null,
+            lastPositionSec: Number(item.lastPositionSec) || 0,
+            blob
+          };
+
+          await dbPut('tracks', newTrack);
+          state.tracks.push(newTrack);
+          restoredCount++;
+        }
+
+        // Merge playlists safely
+        if (Array.isArray(data.playlists)) {
+          for (const pl of data.playlists) {
+            if (!pl || !pl.name) continue;
+            const existingPl = state.playlists.find((p) => p.id === pl.id);
+            if (!existingPl) {
+              const cleanIds = (pl.trackIds || []).filter((tid) => Boolean(getTrack(tid)));
+              const newPl = {
+                id: pl.id || uid('pl'),
+                name: pl.name,
+                createdAt: pl.createdAt || Date.now(),
+                coverDataUrl: pl.coverDataUrl || null,
+                trackIds: cleanIds
+              };
+              await dbPut('playlists', newPl);
+              state.playlists.push(newPl);
+            }
+          }
+        }
+
+        // Merge playLogs safely without duplicate IDs
+        if (Array.isArray(data.playLogs)) {
+          const existingLogIds = new Set(state.playLogs.map((l) => l.id));
+          for (const log of data.playLogs) {
+            if (!log || !log.id || existingLogIds.has(log.id)) continue;
+            if (!getTrack(log.trackId)) continue;
+            const cleanLog = {
+              id: log.id,
+              trackId: log.trackId,
+              playedAt: Number(log.playedAt) || Date.now(),
+              listenedMs: Number(log.listenedMs) || 0,
+              validPlay: Boolean(log.validPlay)
+            };
+            await dbPut('playLogs', cleanLog);
+            state.playLogs.unshift(cleanLog);
+            existingLogIds.add(cleanLog.id);
+          }
+          state.playLogs.sort((a, b) => b.playedAt - a.playedAt);
+        }
+
+        if (statusEl) {
+          statusEl.textContent = `Restore selesai: ${restoredCount} lagu baru dipulihkan, ${skippedDup} duplikat dilewati. Data lama tetap aman.`;
+        }
+        showToast(`Restore selesai (${restoredCount} lagu baru).`);
+        renderAll();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Restore gagal: ${err.message || 'File rusak atau kapasitas penyimpanan penuh.'}`;
+        showToast('Gagal memulihkan backup.');
+      }
+    }
+
+    document.getElementById('restoreFileInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      await handleRestoreFile(f);
+      e.target.value = '';
+    });
+
+    // =========================================================================
+    // 9. PLAYLIST & TRACK DELETION MANAGEMENT
+    // =========================================================================
+    async function createPlaylist(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) {
+        showToast('Nama playlist tidak boleh kosong.');
+        return;
+      }
+      const pl = {
+        id: uid('pl'),
+        name: trimmed,
+        createdAt: Date.now(),
+        coverDataUrl: null,
+        trackIds: []
+      };
+      await dbPut('playlists', pl);
+      state.playlists.unshift(pl);
+      showToast(`Playlist "${trimmed}" dibuat.`);
+      renderCurrentPage();
+    }
+
+    async function renamePlaylist(plId, newName) {
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl || !newName.trim()) return;
+      pl.name = newName.trim();
+      await dbPut('playlists', pl);
+      showToast('Nama playlist diperbarui.');
+      renderCurrentPage();
+      openPlaylistDetail(plId);
+    }
+
+    async function deletePlaylist(plId) {
+      state.playlists = state.playlists.filter((p) => p.id !== plId);
+      await dbDelete('playlists', plId);
+      closeModal('playlistDetailModal');
+      showToast('Playlist dihapus.');
+      renderCurrentPage();
+    }
+
+    async function addTrackToPlaylist(plId, trackId) {
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl || !getTrack(trackId)) return;
+      if (!pl.trackIds.includes(trackId)) {
+        pl.trackIds.push(trackId);
+        await dbPut('playlists', pl);
+        showToast(`Ditambahkan ke "${pl.name}".`);
+      } else {
+        showToast('Lagu sudah ada di playlist ini.');
+      }
+      closeModal('addToPlaylistModal');
+      renderCurrentPage();
+    }
+
+    async function removeTrackFromPlaylist(plId, trackId) {
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl) return;
+      pl.trackIds = pl.trackIds.filter((id) => id !== trackId);
+      await dbPut('playlists', pl);
+      openPlaylistDetail(plId);
+      renderCurrentPage();
+    }
+
+    async function deleteTrackFromLibrary(trackId) {
+      const track = getTrack(trackId);
+      if (!track) return;
+      if (state.currentTrackId === trackId) {
+        audioEl.pause();
+        state.isPlaying = false;
+        state.activeSegmentStartMs = null;
+        revokeCurrentBlobUrl();
+        state.currentTrackId = null;
+        updatePlayerUI();
+      }
+      state.tracks = state.tracks.filter((t) => t.id !== trackId);
+      state.queue = state.queue.filter((id) => id !== trackId);
+      await dbDelete('tracks', trackId);
+
+      // Clean broken references across playlists
+      for (const pl of state.playlists) {
+        if (pl.trackIds.includes(trackId)) {
+          pl.trackIds = pl.trackIds.filter((id) => id !== trackId);
+          await dbPut('playlists', pl);
+        }
+      }
+      showToast(`"${track.title}" dihapus dari koleksi.`);
+      renderAll();
+    }
+
+    document.getElementById('playlistCoverInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const plId = state.coverTargetPlaylistId;
+      e.target.value = '';
+      if (!file || !plId) return;
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        pl.coverDataUrl = String(reader.result || '');
+        await dbPut('playlists', pl);
+        showToast('Cover playlist diperbarui.');
+        openPlaylistDetail(plId);
+        renderCurrentPage();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openAddToPlaylistModal(trackId) {
+      state.pendingPlaylistTrackId = trackId;
+      const track = getTrack(trackId);
+      const body = document.getElementById('addToPlaylistBody');
+      if (!state.playlists.length) {
+        body.innerHTML = `<div class="empty-state">Belum ada playlist. Buat playlist baru di menu Playlist.</div>`;
+      } else {
+        body.innerHTML = `
+          <div class="card-sub">Pilih playlist untuk: <strong>${track ? track.title : ''}</strong></div>
+          ${state.playlists.map((pl) => `
+            <button class="btn" style="justify-content:space-between; width:100%;" onclick="addTrackToPlaylist('${pl.id}', '${trackId}')">
+              <span>${pl.name}</span>
+              <span class="card-sub">${pl.trackIds.length} lagu</span>
+            </button>
+          `).join('')}
+        `;
+      }
+      openModal('addToPlaylistModal');
+    }
+
+    function openPlaylistDetail(plId) {
+      state.activePlaylistId = plId;
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl) return;
+      // Filter out any missing references safely
+      pl.trackIds = pl.trackIds.filter((id) => Boolean(getTrack(id)));
+
+      const tracks = pl.trackIds.map((id) => getTrack(id)).filter(Boolean);
+      const totalSec = tracks.reduce((acc, t) => acc + (t.duration || 0), 0);
+
+      document.getElementById('playlistDetailTitle').textContent = pl.name;
+      document.getElementById('playlistDetailBody').innerHTML = `
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="cover-thumb" style="width:64px; height:64px;">
+            ${pl.coverDataUrl ? `<img src="${pl.coverDataUrl}" alt="Cover" />` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:15px;">${pl.name}</div>
+            <div class="card-sub">${tracks.length} lagu · Total durasi ${formatTime(totalSec)}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="playPlaylist('${pl.id}', false)">Putar Semua</button>
+              <button class="btn btn-sm" onclick="playPlaylist('${pl.id}', true)">Shuffle</button>
+              <button class="btn btn-sm" onclick="state.coverTargetPlaylistId='${pl.id}'; document.getElementById('playlistCoverInput').click();">Ubah Cover</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <input type="text" class="input" id="renamePlaylistInput" value="${pl.name.replace(/"/g, '&quot;')}" style="flex:1;" />
+          <button class="btn btn-sm" onclick="renamePlaylist('${pl.id}', document.getElementById('renamePlaylistInput').value)">Simpan Nama</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePlaylist('${pl.id}')">Hapus</button>
+        </div>
+
+        <div style="margin-top:6px;">
+          ${tracks.length ? tracks.map((t) => `
+            <div class="track-row">
+              <div class="track-row-main" onclick="loadAndPlayTrack('${t.id}', ${JSON.stringify(pl.trackIds)})">
+                <div style="min-width:0;">
+                  <div class="track-title">${t.title}</div>
+                  <div class="track-sub">${t.artist} · ${formatTime(t.duration)}</div>
+                </div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="removeTrackFromPlaylist('${pl.id}', '${t.id}')">Keluarkan</button>
+            </div>
+          `).join('') : `<div class="empty-state">Playlist ini belum memiliki lagu. Tambahkan dari Koleksi atau Rekomendasi.</div>`}
+        </div>
+      `;
+      openModal('playlistDetailModal');
+    }
+
+    async function playPlaylist(plId, useShuffle = false) {
+      const pl = state.playlists.find((p) => p.id === plId);
+      if (!pl || !pl.trackIds.length) {
+        showToast('Playlist kosong.');
+        return;
+      }
+      const validIds = pl.trackIds.filter((id) => Boolean(getTrack(id)));
+      if (!validIds.length) return;
+      state.shuffle = Boolean(useShuffle);
+      document.getElementById('shuffleBtn').classList.toggle('active', state.shuffle);
+      const startId = useShuffle ? validIds[Math.floor(Math.random() * validIds.length)] : validIds[0];
+      closeModal('playlistDetailModal');
+      await loadAndPlayTrack(startId, validIds, 0);
+    }
+
+    // =========================================================================
+    // 10. MODALS RENDERERS (QUEUE, SLEEP TIMER & CROSSFADE, BACKUP, MOBILE MENU)
+    // =========================================================================
+    function renderQueueModal() {
+      const body = document.getElementById('queueModalBody');
+      if (!state.queue.length) {
+        body.innerHTML = `<div class="empty-state">Antrean pemutaran masih kosong.</div>`;
+        return;
+      }
+      body.innerHTML = state.queue.map((id, idx) => {
+        const t = getTrack(id);
+        if (!t) return '';
+        const isCur = id === state.currentTrackId;
+        return `
+          <div class="track-row ${isCur ? 'playing' : ''}">
+            <div class="track-row-main" onclick="loadAndPlayTrack('${t.id}'); closeModal('queueModal');">
+              <span class="card-sub" style="width:20px;">${idx + 1}</span>
+              <div style="min-width:0;">
+                <div class="track-title">${t.title}</div>
+                <div class="track-sub">${t.artist} · ${formatTime(t.duration)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlaybackPrefsModal() {
+      const remainingMin = state.sleepTimerEndAt ? Math.max(1, Math.ceil((state.sleepTimerEndAt - Date.now()) / 60000)) : 0;
+      document.getElementById('playbackPrefsBody').innerHTML = `
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">Sleep Timer</div>
+          <div class="card-sub" style="margin-bottom:10px;">
+            ${remainingMin > 0 ? `Aktif: sisa sekitar ${remainingMin} menit.` : state.sleepStopAfterTrack ? 'Aktif: berhenti setelah lagu saat ini selesai.' : 'Tidak aktif.'}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn btn-sm" onclick="setSleepMinutes(15)">15 Menit</button>
+            <button class="btn btn-sm" onclick="setSleepMinutes(30)">30 Menit</button>
+            <button class="btn btn-sm" onclick="setSleepMinutes(45)">45 Menit</button>
+            <button class="btn btn-sm" onclick="setSleepMinutes(60)">60 Menit</button>
+            <button class="btn btn-sm" onclick="setSleepEndOfTrack()">Akhir Lagu</button>
+            <button class="btn btn-danger btn-sm" onclick="clearSleepTimer()">Matikan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">Crossfade Antar Lagu</div>
+          <div class="card-sub" style="margin-bottom:10px;">Transisi halus menjelang akhir lagu: <strong>${state.crossfadeSec} detik</strong></div>
+          <input type="range" class="slider" min="0" max="6" step="1" value="${state.crossfadeSec}" oninput="state.crossfadeSec=Number(this.value); renderPlaybackPrefsModal();" style="width:100%;" />
+        </div>
+      `;
+    }
+
+    function setSleepMinutes(mins) {
+      state.sleepStopAfterTrack = false;
+      state.sleepTimerEndAt = Date.now() + mins * 60000;
+      showToast(`Sleep Timer diatur ${mins} menit.`);
+      renderPlaybackPrefsModal();
+    }
+
+    function setSleepEndOfTrack() {
+      state.sleepTimerEndAt = null;
+      state.sleepStopAfterTrack = true;
+      showToast('Musik akan berhenti setelah lagu saat ini selesai.');
+      renderPlaybackPrefsModal();
+    }
+
+    function clearSleepTimer() {
+      state.sleepTimerEndAt = null;
+      state.sleepStopAfterTrack = false;
+      showToast('Sleep Timer dimatikan.');
+      renderPlaybackPrefsModal();
+    }
+
+    function renderSettingsModal() {
+      const totalBlobBytes = state.tracks.reduce((acc, t) => acc + (t.size || 0), 0);
+      document.getElementById('settingsModalBody').innerHTML = `
+        <div class="card">
+          <div class="card-title">Status Penyimpanan Lokal (IndexedDB)</div>
+          <div class="card-sub" style="margin-top:4px;">
+            Total lagu tersimpan: <strong>${state.tracks.length}</strong> · Ukuran audio: <strong>${formatBytes(totalBlobBytes)}</strong> · Playlist: <strong>${state.playlists.length}</strong> · Log putar: <strong>${state.playLogs.length}</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">1. Backup Lengkap (Termasuk File Audio Blob)</div>
+          <div class="card-sub" style="margin:4px 0 10px;">
+            Menyimpan metadata lagu, favorit, playlist, riwayat pemutaran, dan file audio asli ke satu berkas JSON.
+          </div>
+          <button class="btn btn-primary" onclick="exportFullBackup()">Unduh Backup Lengkap (.JSON)</button>
+          <div id="backupProgressWrap" style="display:none; margin-top:10px;">
+            <div class="progress-track"><div class="progress-fill" id="backupProgressFill"></div></div>
+            <div class="card-sub" id="backupProgressText" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. Restore & Validasi Integritas Data</div>
+          <div class="card-sub" style="margin:4px 0 10px;">
+            Memvalidasi struktur & versi backup, mencegah duplikasi, serta menggabungkan data tanpa menghapus koleksi lama.
+          </div>
+          <button class="btn" onclick="document.getElementById('restoreFileInput').click()">Pilih File Backup (.JSON) & Restore</button>
+          <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="restoreProgressFill"></div></div>
+          <div class="card-sub" id="restoreStatusBox" style="margin-top:6px;">Siap memvalidasi file backup.</div>
+        </div>
+      `;
+    }
+
+    function renderMobileMenuModal() {
+      const body = document.getElementById('mobileMenuBody');
+      body.innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          ${NAV_ITEMS.map((n) => `
+            <button class="btn ${state.page === n.id ? 'btn-primary' : ''}" style="justify-content:flex-start;" onclick="navigateTo('${n.id}'); closeModal('mobileMenuModal');">${n.label}</button>
+          `).join('')}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <button class="btn" onclick="closeModal('mobileMenuModal'); openModal('playbackPrefsModal');">Sleep Timer & Crossfade</button>
+          <button class="btn" onclick="closeModal('mobileMenuModal'); openModal('settingsModal');">Backup & Restore Lengkap</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. PAGE RENDERERS (DASHBOARD, LIBRARY, FAVORITES, PLAYLISTS, STATS, TOP, HISTORY, WRAPPED, RECOMMENDATIONS)
+    // =========================================================================
+    function renderTrackRow(track, opts = {}) {
+      const isPlaying = state.currentTrackId === track.id;
+      const queueArg = opts.queueIds ? JSON.stringify(opts.queueIds) : 'null';
+      return `
+        <div class="track-row ${isPlaying ? 'playing' : ''}">
+          <div class="track-row-main" onclick="loadAndPlayTrack('${track.id}', ${queueArg})">
+            <div class="cover-thumb" style="width:38px; height:38px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <div style="min-width:0; flex:1;">
+              <div class="track-title">${track.title}</div>
+              <div class="track-sub">
+                ${track.artist}${track.album ? ' · ' + track.album : ''} · ${formatTime(track.duration)} · ${track.playCount || 0}x putar (${formatDurationMs(track.totalListenedMs || 0)})
+              </div>
+            </div>
+          </div>
+          <div class="track-row-actions">
+            <button class="icon-btn ${track.favorite ? 'active' : ''}" title="Favorit" onclick="event.stopPropagation(); toggleFavoriteTrack('${track.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="${track.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="icon-btn" title="Antrekan" onclick="event.stopPropagation(); addToQueue('${track.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button class="icon-btn" title="Tambah ke Playlist" onclick="event.stopPropagation(); openAddToPlaylistModal('${track.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+            </button>
+            ${opts.allowDelete ? `
+              <button class="icon-btn" title="Hapus dari Koleksi" onclick="event.stopPropagation(); deleteTrackFromLibrary('${track.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBarChart(items) {
+      if (!items.length) {
+        return `<div class="empty-state">Belum ada aktivitas pemutaran untuk ditampilkan pada grafik.</div>`;
+      }
+      const maxVal = Math.max(...items.map((x) => x.value), 1);
+      return `
+        <div class="chart-scroll">
+          <div class="bar-chart">
+            ${items.map((it) => {
+              const pct = Math.max(4, Math.round((it.value / maxVal) * 100));
+              return `
+                <div class="bar-col" title="${it.label}: ${it.tooltip || it.value}">
+                  <div class="bar-fill" style="height: ${pct}%;"></div>
+                  <div class="bar-label">${it.label}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardPage() {
+      const statsAll = computeStats('all');
+      const recs = computeSmartRecommendations();
+      const latestAdded = [...state.tracks].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))[0] || null;
+      const lastPlayed = [...state.tracks].filter((t) => t.lastPlayedAt).sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0))[0] || null;
+      const topSong = statsAll.mostPlayedSongs[0] ? statsAll.mostPlayedSongs[0].track : null;
+      const favTracks = state.tracks.filter((t) => t.favorite);
+
+      return `
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="card-sub">Jumlah Seluruh Lagu</div>
+            <div class="stat-value">${state.tracks.length}</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Total Waktu Dengar</div>
+            <div class="stat-value">${formatDurationMs(statsAll.totalListenedMs)}</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Total Pemutaran Valid</div>
+            <div class="stat-value">${statsAll.totalPlays}x</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Lagu Favorit</div>
+            <div class="stat-value">${favTracks.length}</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Sorotan Koleksi</span></div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+              <div>
+                <div class="card-sub">Terakhir Ditambahkan</div>
+                <div>${latestAdded ? `<strong>${latestAdded.title}</strong> <span class="card-sub">(${latestAdded.artist})</span>` : 'Belum ada lagu'}</div>
+              </div>
+              <div>
+                <div class="card-sub">Terakhir Diputar</div>
+                <div>${lastPlayed ? `<strong>${lastPlayed.title}</strong> <span class="card-sub">· ${formatDateTime(lastPlayed.lastPlayedAt)}</span>` : 'Belum ada pemutaran'}</div>
+              </div>
+              <div>
+                <div class="card-sub">Paling Sering Diputar</div>
+                <div>${topSong ? `<strong>${topSong.title}</strong> <span class="card-sub">(${topSong.playCount || 0}x)</span>` : 'Belum ada data'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Rekomendasi Berbasis Aktivitas</span>
+              <button class="btn btn-sm" onclick="navigateTo('recommendations')">Lihat Semua</button>
+            </div>
+            ${recs.heavyRotation.length || recs.unplayedTracks.length
+              ? [...recs.heavyRotation.slice(0, 2), ...recs.unplayedTracks.slice(0, 2)].map((t) => renderTrackRow(t)).join('')
+              : `<div class="empty-state">Impor atau putar beberapa lagu untuk mendapatkan rekomendasi personal.</div>`}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Aktivitas Mendengarkan Harian</span>
+            <button class="btn btn-sm" onclick="navigateTo('stats')">Detail Statistik</button>
+          </div>
+          ${renderBarChart(statsAll.dailySeries.slice(-14).map(([dk, ms]) => ({
+            label: dk.slice(5),
+            value: Math.round(ms / 60000),
+            tooltip: formatDurationMs(ms)
+          })))}
+        </div>
+      `;
+    }
+
+    function renderLibraryPage() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.tracks.filter((t) => {
+        if (!q) return true;
+        return t.title.toLowerCase().includes(q) || (t.artist && t.artist.toLowerCase().includes(q));
+      });
+
+      if (state.librarySort === 'name_asc') list.sort((a, b) => a.title.localeCompare(b.title));
+      else if (state.librarySort === 'added_asc') list.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+      else if (state.librarySort === 'plays_desc') list.sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+      else list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+
+      return `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+            <input type="text" class="input" placeholder="Cari judul lagu atau artis..." value="${state.searchQuery.replace(/"/g, '&quot;')}" oninput="state.searchQuery=this.value; renderCurrentPage();" style="flex:1; min-width:190px;" />
+            <select class="select" onchange="state.librarySort=this.value; renderCurrentPage();">
+              <option value="added_desc" ${state.librarySort === 'added_desc' ? 'selected' : ''}>Terbaru Ditambahkan</option>
+              <option value="added_asc" ${state.librarySort === 'added_asc' ? 'selected' : ''}>Terlama Ditambahkan</option>
+              <option value="name_asc" ${state.librarySort === 'name_asc' ? 'selected' : ''}>Nama (A–Z)</option>
+              <option value="plays_desc" ${state.librarySort === 'plays_desc' ? 'selected' : ''}>Paling Sering Diputar</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="triggerImportAudio()">+ Impor Banyak File</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Koleksi Lagu (${list.length})</span>
+          </div>
+          ${list.length
+            ? list.map((t) => renderTrackRow(t, { queueIds: list.map((x) => x.id), allowDelete: true })).join('')
+            : `<div class="empty-state">Belum ada lagu di koleksi atau tidak cocok dengan pencarian.</div>`}
+        </div>
+      `;
+    }
+
+    function renderFavoritesPage() {
+      const favs = state.tracks.filter((t) => t.favorite);
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Lagu Favorit (${favs.length})</div>
+              <div class="card-sub">Status favorit tersimpan permanen di perangkat</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" onclick="if(${favs.length}>0){state.shuffle=false;loadAndPlayTrack('${favs[0]?.id}', ${JSON.stringify(favs.map((f) => f.id))});}">Putar Semua</button>
+              <button class="btn btn-sm" onclick="if(${favs.length}>0){state.shuffle=true;const ids=${JSON.stringify(favs.map((f) => f.id))};loadAndPlayTrack(ids[Math.floor(Math.random()*ids.length)], ids);}">Acak</button>
+            </div>
+          </div>
+          ${favs.length
+            ? favs.map((t) => renderTrackRow(t, { queueIds: favs.map((f) => f.id) })).join('')
+            : `<div class="empty-state">Belum ada lagu favorit. Tekan ikon hati pada lagu mana pun.</div>`}
+        </div>
+      `;
+    }
+
+    function renderPlaylistsPage() {
+      let sorted = [...state.playlists];
+      if (state.playlistSort === 'name_asc') sorted.sort((a, b) => a.name.localeCompare(b.name));
+      else if (state.playlistSort === 'count_desc') sorted.sort((a, b) => b.trackIds.length - a.trackIds.length);
+      else sorted.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      return `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+            <div style="display:flex; gap:8px; flex:1; min-width:210px;">
+              <input type="text" class="input" id="newPlaylistNameInput" placeholder="Nama playlist baru..." style="flex:1;" />
+              <button class="btn btn-primary btn-sm" onclick="createPlaylist(document.getElementById('newPlaylistNameInput').value)">Buat</button>
+            </div>
+            <select class="select" onchange="state.playlistSort=this.value; renderCurrentPage();">
+              <option value="created_desc" ${state.playlistSort === 'created_desc' ? 'selected' : ''}>Urutkan: Tanggal Dibuat</option>
+              <option value="name_asc" ${state.playlistSort === 'name_asc' ? 'selected' : ''}>Urutkan: Nama (A–Z)</option>
+              <option value="count_desc" ${state.playlistSort === 'count_desc' ? 'selected' : ''}>Urutkan: Jumlah Lagu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          ${sorted.length ? sorted.map((pl) => {
+            const validTracks = pl.trackIds.map((id) => getTrack(id)).filter(Boolean);
+            const totalDur = validTracks.reduce((a, b) => a + (b.duration || 0), 0);
+            return `
+              <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; gap:12px; align-items:center;">
+                  <div class="cover-thumb" style="width:52px; height:52px;">
+                    ${pl.coverDataUrl ? `<img src="${pl.coverDataUrl}" alt="${pl.name}" />` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`}
+                  </div>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-weight:700; font-size:14px;">${pl.name}</div>
+                    <div class="card-sub">${validTracks.length} lagu · ${formatTime(totalDur)}</div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="playPlaylist('${pl.id}', false)">Putar</button>
+                  <button class="btn btn-sm" onclick="playPlaylist('${pl.id}', true)">Shuffle</button>
+                  <button class="btn btn-sm" onclick="openPlaylistDetail('${pl.id}')">Kelola</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="empty-state" style="grid-column:1/-1;">Belum ada playlist. Buat playlist pertama kamu di atas.</div>`}
+        </div>
+      `;
+    }
+
+    function renderStatsPage() {
+      const s = computeStats(state.statsPeriod);
+      const periods = [
+        { id: '7d', label: '7 Hari' },
+        { id: '30d', label: '30 Hari' },
+        { id: 'month', label: 'Bulan Ini' },
+        { id: 'year', label: 'Tahun Ini' },
+        { id: 'all', label: 'Sepanjang Waktu' }
+      ];
+
+      return `
+        <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:4px;">
+          ${periods.map((p) => `<button class="pill ${state.statsPeriod === p.id ? 'active' : ''}" onclick="state.statsPeriod='${p.id}'; renderCurrentPage();">${p.label}</button>`).join('')}
+        </div>
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="card-sub">Total Waktu Dengar</div>
+            <div class="stat-value">${formatDurationMs(s.totalListenedMs)}</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Jumlah Pemutaran</div>
+            <div class="stat-value">${s.totalPlays}x</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Lagu Unik Diputar</div>
+            <div class="stat-value">${s.uniqueCount}</div>
+          </div>
+          <div class="card">
+            <div class="card-sub">Rata-rata / Hari & Streak</div>
+            <div class="stat-value">${formatDurationMs(s.avgDailyMs)}</div>
+            <div class="card-sub" style="margin-top:4px;">Streak: <strong>${s.streak} hari</strong></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Listening Timeline (Per Tanggal)</span></div>
+            ${renderBarChart(s.dailySeries.map(([dk, ms]) => ({
+              label: dk.slice(5),
+              value: Math.round(ms / 60000),
+              tooltip: formatDurationMs(ms)
+            })))}
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Aktivitas Per Jam (00–23)</span></div>
+            ${renderBarChart(s.hourlySeries.map((ms, hr) => ({
+              label: String(hr).padStart(2, '0'),
+              value: Math.round(ms / 60000),
+              tooltip: formatDurationMs(ms)
+            })))}
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">Most Played Artists</div>
+            ${s.topArtists.length ? s.topArtists.slice(0, 5).map((a, idx) => `
+              <div class="track-row"><span style="font-size:13px;">${idx + 1}. <strong>${a.name}</strong></span><span class="card-sub">${a.plays}x · ${formatDurationMs(a.ms)}</span></div>
+            `).join('') : `<div class="empty-state">Belum ada metadata artis dari lagu yang diputar.</div>`}
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">Most Listened Albums</div>
+            ${s.topAlbums.length ? s.topAlbums.slice(0, 5).map((a, idx) => `
+              <div class="track-row"><span style="font-size:13px;">${idx + 1}. <strong>${a.name}</strong></span><span class="card-sub">${formatDurationMs(a.ms)}</span></div>
+            `).join('') : `<div class="empty-state">Belum ada metadata album pada file audio.</div>`}
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">Favorite Genre & Discovery</div>
+            <div class="card-sub" style="margin-bottom:6px;">Genre dari metadata file:</div>
+            ${s.topGenres.length ? s.topGenres.slice(0, 4).map((g) => `
+              <div class="track-row"><span style="font-size:13px;">${g.name}</span><span class="card-sub">${g.plays}x</span></div>
+            `).join('') : `<div class="card-sub" style="margin-bottom:10px;">Metadata genre tidak tersedia pada file.</div>`}
+            <div class="card-sub" style="margin-top:8px;">Lagu Baru Pertama Diputar (Periode Ini): <strong>${s.discoveredTracks.length}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopPage() {
+      const s = computeStats('all');
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Most Played Songs (Jumlah Putar)</span></div>
+            ${s.mostPlayedSongs.length ? s.mostPlayedSongs.slice(0, 10).map((item, idx) => `
+              <div class="track-row" onclick="loadAndPlayTrack('${item.track.id}')">
+                <div class="track-row-main">
+                  <span class="card-sub" style="width:20px;">${idx + 1}</span>
+                  <div style="min-width:0;">
+                    <div class="track-title">${item.track.title}</div>
+                    <div class="track-sub">${item.track.artist} · ${item.plays}x putar · ${formatDurationMs(item.ms)}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('') : `<div class="empty-state">Belum ada lagu dengan pemutaran valid.</div>`}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Most Listened Songs (Total Durasi)</span></div>
+            ${s.mostListenedSongs.length ? s.mostListenedSongs.slice(0, 10).map((item, idx) => `
+              <div class="track-row" onclick="loadAndPlayTrack('${item.track.id}')">
+                <div class="track-row-main">
+                  <span class="card-sub" style="width:20px;">${idx + 1}</span>
+                  <div style="min-width:0;">
+                    <div class="track-title">${item.track.title}</div>
+                    <div class="track-sub">${item.track.artist} · ${formatDurationMs(item.ms)} · ${item.plays}x putar</div>
+                  </div>
+                </div>
+              </div>
+            `).join('') : `<div class="empty-state">Belum ada durasi mendengarkan tercatat.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryPage() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Riwayat Pemutaran Terbaru (${state.playLogs.length})</span>
+          </div>
+          ${state.playLogs.length ? state.playLogs.slice(0, 50).map((log) => {
+            const t = getTrack(log.trackId);
+            if (!t) return '';
+            return `
+              <div class="track-row" onclick="loadAndPlayTrack('${t.id}')">
+                <div class="track-row-main">
+                  <div style="min-width:0;">
+                    <div class="track-title">${t.title}</div>
+                    <div class="track-sub">${t.artist} · Diputar ${formatDateTime(log.playedAt)} · Total ${t.playCount || 0}x · Durasi sesi ${formatDurationMs(log.listenedMs)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="empty-state">Riwayat pemutaran masih kosong. Dengarkan lagu minimal 30 detik (atau setengah durasi lagu pendek) untuk mencatat sesi valid.</div>`}
+        </div>
+      `;
+    }
+
+    function renderWrappedPage() {
+      const periodKey = state.wrappedPeriod === 'week' ? '7d' : 'month';
+      const curStats = computeStats(periodKey);
+      const prevStats = computeStats('all');
+      const dominantSong = curStats.mostPlayedSongs[0] ? curStats.mostPlayedSongs[0].track : null;
+
+      return `
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="pill ${state.wrappedPeriod === 'week' ? 'active' : ''}" onclick="state.wrappedPeriod='week'; renderCurrentPage();">Wrapped Mingguan (7 Hari)</button>
+          <button class="pill ${state.wrappedPeriod === 'month' ? 'active' : ''}" onclick="state.wrappedPeriod='month'; renderCurrentPage();">Wrapped Bulanan (Bulan Ini)</button>
+        </div>
+
+        <div class="wrapped-card" style="margin-bottom:14px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700;">
+            SpotiTrack Listening Wrapped · ${state.wrappedPeriod === 'week' ? '7 Hari Terakhir' : 'Bulan Ini'}
+          </div>
+          <div style="font-size:24px; font-weight:800; letter-spacing:-0.02em;">
+            Total ${formatDurationMs(curStats.totalListenedMs)} mendengarkan musik
+          </div>
+          <div class="card-sub">
+            ${curStats.totalPlays}x pemutaran valid · ${curStats.uniqueCount} lagu unik · Rata-rata ${formatDurationMs(curStats.avgDailyMs)}/hari
+          </div>
+
+          <div class="grid-3" style="margin-top:4px;">
+            <div class="card" style="background:rgba(9,9,11,0.65);">
+              <div class="card-sub">Lagu Paling Dominan</div>
+              <div style="font-weight:700; margin-top:4px;">${dominantSong ? dominantSong.title : 'Belum ada'}</div>
+              <div class="card-sub">${dominantSong ? `${curStats.mostPlayedSongs[0].plays}x putar` : '-'}</div>
+            </div>
+            <div class="card" style="background:rgba(9,9,11,0.65);">
+              <div class="card-sub">Hari Paling Aktif</div>
+              <div style="font-weight:700; margin-top:4px;">${curStats.mostActiveDay ? curStats.mostActiveDay.dateKey : 'Belum ada'}</div>
+              <div class="card-sub">${curStats.mostActiveDay ? formatDurationMs(curStats.mostActiveDay.ms) : '-'}</div>
+            </div>
+            <div class="card" style="background:rgba(9,9,11,0.65);">
+              <div class="card-sub">Perbandingan Sepanjang Waktu</div>
+              <div style="font-weight:700; margin-top:4px;">${formatDurationMs(prevStats.totalListenedMs)}</div>
+              <div class="card-sub">${prevStats.totalPlays}x total putar</div>
+            </div>
+          </div>
+
+          <div style="margin-top:6px;">
+            <div class="card-title" style="margin-bottom:8px;">Top 5 Lagu Teratas</div>
+            ${curStats.mostPlayedSongs.length ? curStats.mostPlayedSongs.slice(0, 5).map((item, idx) => `
+              <div class="track-row" style="background:rgba(9,9,11,0.45); margin-bottom:4px; border-radius:8px;">
+                <span style="font-size:13px;"><strong>#${idx + 1}</strong> ${item.track.title} <span class="card-sub">(${item.track.artist})</span></span>
+                <span class="card-sub">${item.plays}x · ${formatDurationMs(item.ms)}</span>
+              </div>
+            `).join('') : `<div class="empty-state">Belum ada data pemutaran pada periode ini.</div>`}
+          </div>
+
+          <div style="margin-top:4px;">
+            <div class="card-title" style="margin-bottom:6px;">Visualisasi Aktivitas</div>
+            ${renderBarChart(curStats.dailySeries.map(([dk, ms]) => ({
+              label: dk.slice(5),
+              value: Math.round(ms / 60000),
+              tooltip: formatDurationMs(ms)
+            })))}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecommendationsPage() {
+      const r = computeSmartRecommendations();
+      const sections = [
+        { title: 'Heavy Rotation (Sering Didengarkan)', items: r.heavyRotation, empty: 'Belum ada lagu yang sering diputar.' },
+        { title: 'Forgotten Tracks (Lama Tidak Diputar >= 7 Hari)', items: r.forgottenTracks, empty: 'Tidak ada lagu lama yang menumpuk >= 7 hari.' },
+        { title: 'Belum Pernah Didengarkan', items: r.unplayedTracks, empty: 'Semua lagu di koleksi sudah pernah kamu putar.' },
+        { title: 'Recently Discovered (Baru Diputar / Ditambahkan)', items: r.recentlyDiscovered, empty: 'Belum ada aktivitas baru dalam 7 hari terakhir.' },
+        { title: 'Personal Favorites', items: r.personalFavorites, empty: 'Belum ada lagu yang ditandai favorit.' }
+      ];
+
+      return sections.map((sec) => `
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><span class="card-title">${sec.title}</span></div>
+          ${sec.items.length ? sec.items.map((t) => renderTrackRow(t)).join('') : `<div class="empty-state">${sec.empty}</div>`}
+        </div>
+      `).join('');
+    }
+
+    function renderCurrentPage() {
+      const nav = NAV_ITEMS.find((n) => n.id === state.page) || NAV_ITEMS[0];
+      document.getElementById('pageTitle').textContent = nav.label;
+      document.getElementById('pageSubtitle').textContent = nav.sub;
+
+      const container = document.getElementById('pageContent');
+      if (state.page === 'dashboard') container.innerHTML = renderDashboardPage();
+      else if (state.page === 'library') container.innerHTML = renderLibraryPage();
+      else if (state.page === 'favorites') container.innerHTML = renderFavoritesPage();
+      else if (state.page === 'playlists') container.innerHTML = renderPlaylistsPage();
+      else if (state.page === 'stats') container.innerHTML = renderStatsPage();
+      else if (state.page === 'top') container.innerHTML = renderTopPage();
+      else if (state.page === 'history') container.innerHTML = renderHistoryPage();
+      else if (state.page === 'wrapped') container.innerHTML = renderWrappedPage();
+      else if (state.page === 'recommendations') container.innerHTML = renderRecommendationsPage();
+    }
+
+    function renderNavs() {
+      const desktop = document.getElementById('desktopNav');
+      const mobileStrip = document.getElementById('mobilePillStrip');
+
+      desktop.innerHTML = NAV_ITEMS.map((n) => `
+        <button class="nav-btn ${state.page === n.id ? 'active' : ''}" onclick="navigateTo('${n.id}')">
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      mobileStrip.innerHTML = NAV_ITEMS.map((n) => `
+        <button class="pill ${state.page === n.id ? 'active' : ''}" onclick="navigateTo('${n.id}')">${n.label}</button>
+      `).join('');
+    }
+
+    function navigateTo(pageId) {
+      state.page = pageId;
+      renderNavs();
+      renderCurrentPage();
+    }
+
+    function renderAll() {
+      renderNavs();
+      renderCurrentPage();
+      updatePlayerUI();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION & PWA SERVICE WORKER REGISTRATION
+    // =========================================================================
+    async function initApp() {
+      renderNavs();
+      try {
+        const [tracks, playlists, playLogs, lastPlayback] = await Promise.all([
+          dbGetAll('tracks'),
+          dbGetAll('playlists'),
+          dbGetAll('playLogs'),
+          getMeta('lastPlaybackState', null)
+        ]);
+
+        state.tracks = Array.isArray(tracks) ? tracks : [];
+        state.playlists = Array.isArray(playlists) ? playlists : [];
+        state.playLogs = Array.isArray(playLogs) ? playLogs.sort((a, b) => b.playedAt - a.playedAt) : [];
+
+        // Clean any broken playlist references on load
+        for (const pl of state.playlists) {
+          const validIds = (pl.trackIds || []).filter((id) => state.tracks.some((t) => t.id === id));
+          if (validIds.length !== (pl.trackIds || []).length) {
+            pl.trackIds = validIds;
+            await dbPut('playlists', pl);
+          }
+        }
+
+        if (lastPlayback && lastPlayback.trackId && state.tracks.some((t) => t.id === lastPlayback.trackId)) {
+          state.currentTrackId = lastPlayback.trackId;
+          const t = getTrack(lastPlayback.trackId);
+          if (t && t.blob) {
+            const url = URL.createObjectURL(t.blob);
+            state.currentBlobUrl = url;
+            audioEl.src = url;
+            audioEl.currentTime = Number(lastPlayback.positionSec) || 0;
+          }
+        }
+      } catch (err) {
+        showToast('Gagal memuat database lokal.');
+      }
+
+      renderAll();
+
+      if ('serviceWorker' in navigator) {
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+        } catch (e) {}
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
